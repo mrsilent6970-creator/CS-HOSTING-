@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS HOSTING | MR SILENT BATTON</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap');
+        body { font-family: 'Space Grotesk', sans-serif; background-color: #050505; color: #ffffff; }
+        .neon-border { border: 1px solid rgba(0, 255, 255, 0.2); box-shadow: 0 0 15px rgba(0, 255, 255, 0.1); }
+        .glass { background: rgba(15, 15, 15, 0.8); backdrop-filter: blur(12px); }
+        .gradient-text { background: linear-gradient(90deg, #00f2fe, #4facfe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        input, textarea { background: #111 !important; border: 1px solid #333 !important; color: white !important; }
+        .btn-glow:hover { box-shadow: 0 0 20px rgba(79, 172, 254, 0.5); transform: translateY(-2px); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+    <div id="login-box" class="mt-24 w-full max-w-md glass p-8 rounded-3xl neon-border text-center">
+        <h2 class="text-4xl font-bold gradient-text mb-2">CS HOSTING</h2>
+        <p class="text-gray-400 mb-6">Secured Access Required</p>
+        <div class="space-y-4">
+            <input type="password" id="pass-input" placeholder="Enter Password..." class="w-full p-4 rounded-xl outline-none focus:border-cyan-500 transition">
+            <button onclick="checkPass()" class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 p-4 rounded-xl font-bold btn-glow transition">LOG IN</button>
+        </div>
+        <p class="mt-6 text-xs text-gray-500">Developer: MR SILENT BATTON</p>
+    </div>
+
+    <div id="dashboard" class="hidden w-full max-w-6xl">
+        <header class="w-full glass p-6 rounded-3xl neon-border flex flex-col md:flex-row justify-between items-center mb-8">
+            <div class="text-center md:text-left">
+                <h1 class="text-3xl font-bold gradient-text">CS HOSTING</h1>
+                <p class="text-sm text-gray-400">Owner: <a href="https://t.me/mr_silent_71" class="text-cyan-400">@mr_silent_71</a></p>
+            </div>
+            <div class="flex gap-4 mt-4 md:mt-0">
+                <button onclick="createFile()" class="bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 px-6 py-2 rounded-xl hover:bg-cyan-500 hover:text-white transition">
+                    <i class="fas fa-plus-circle mr-2"></i>New File
+                </button>
+                <button onclick="logout()" class="bg-red-500/10 text-red-500 border border-red-500/30 px-6 py-2 rounded-xl hover:bg-red-500 hover:text-white transition">
+                    Logout
+                </button>
+            </div>
+        </header>
+
+        <div class="glass rounded-3xl overflow-hidden neon-border">
+            <div class="bg-white/5 p-4 border-b border-white/10 font-bold text-cyan-400 flex justify-between">
+                <span>File Explorer</span>
+                <span class="text-xs uppercase tracking-widest text-gray-500">Node Serverless V3</span>
+            </div>
+            <div id="file-list" class="divide-y divide-white/5">
+                </div>
+        </div>
+    </div>
+
+    <div id="editor-ui" class="hidden fixed inset-0 glass z-50 p-4 flex flex-col">
+        <div class="flex justify-between items-center mb-4">
+            <h3 id="editing-filename" class="text-xl font-bold text-cyan-400"></h3>
+            <div class="flex gap-2">
+                <button onclick="closeEditor()" class="bg-gray-800 px-6 py-2 rounded-xl">Close</button>
+                <button onclick="saveFile()" class="bg-cyan-500 px-6 py-2 rounded-xl font-bold btn-glow">Save Changes</button>
+            </div>
+        </div>
+        <textarea id="file-content" class="flex-grow w-full p-6 rounded-2xl font-mono text-cyan-300 outline-none"></textarea>
+    </div>
+
+    <script>
+        const PASS = "mrsilent69";
+        let files = [
+            { name: "index.html", content: "<h1>Welcome to CS HOSTING</h1>" },
+            { name: "style.css", content: "body { background: black; }" }
+        ];
+
+        function checkPass() {
+            const input = document.getElementById('pass-input').value;
+            if (input === PASS) {
+                document.getElementById('login-box').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                renderFiles();
+            } else {
+                alert("Incorrect Password!");
+            }
+        }
+
+        function renderFiles() {
+            const list = document.getElementById('file-list');
+            list.innerHTML = "";
+            files.forEach((file, index) => {
+                list.innerHTML += `
+                    <div class="flex items-center justify-between p-6 hover:bg-white/5 transition">
+                        <div class="flex items-center gap-4">
+                            <i class="fas fa-file-code text-2xl text-cyan-500"></i>
+                            <div>
+                                <p class="font-bold text-lg">${file.name}</p>
+                                <p class="text-xs text-gray-500">https://cshosting.vercel.app/${file.name}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-3">
+                            <button onclick="openEditor(${index})" class="p-3 bg-blue-500/10 text-blue-400 rounded-lg hover:bg-blue-500 hover:text-white transition"><i class="fas fa-edit"></i></button>
+                            <button onclick="renameFile(${index})" class="p-3 bg-yellow-500/10 text-yellow-400 rounded-lg hover:bg-yellow-500 hover:text-white transition"><i class="fas fa-terminal"></i></button>
+                            <button onclick="deleteFile(${index})" class="p-3 bg-red-500/10 text-red-500 rounded-lg hover:bg-red-500 hover:text-white transition"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        let currentEditIndex = null;
+        function openEditor(index) {
+            currentEditIndex = index;
+            document.getElementById('editing-filename').innerText = "Editing: " + files[index].name;
+            document.getElementById('file-content').value = files[index].content;
+            document.getElementById('editor-ui').classList.remove('hidden');
+        }
+
+        function closeEditor() {
+            document.getElementById('editor-ui').classList.add('hidden');
+        }
+
+        function saveFile() {
+            files[currentEditIndex].content = document.getElementById('file-content').value;
+            alert("File Saved Successfully!");
+            closeEditor();
+        }
+
+        function createFile() {
+            const name = prompt("Enter Filename (e.g., bot.php):");
+            if (name) {
+                files.push({ name: name, content: "" });
+                renderFiles();
+            }
+        }
+
+        function renameFile(index) {
+            const newName = prompt("Enter new name:", files[index].name);
+            if (newName) {
+                files[index].name = newName;
+                renderFiles();
+            }
+        }
+
+        function deleteFile(index) {
+            if (confirm("Delete this file?")) {
+                files.splice(index, 1);
+                renderFiles();
+            }
+        }
+
+        function logout() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
